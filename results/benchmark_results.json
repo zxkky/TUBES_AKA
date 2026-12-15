@@ -1,0 +1,112 @@
+[
+  {
+    "n": 1,
+    "iter_range_us": 0.7156,
+    "rec_range_us": 0.9756,
+    "range_steps": 2,
+    "iter_best_us": 0.3525,
+    "rec_best_us": 0.3601,
+    "iter_worst_us": 0.4337,
+    "rec_worst_us": 0.7118,
+    "worst_steps": 1
+  },
+  {
+    "n": 10,
+    "iter_range_us": 1.3438,
+    "rec_range_us": 1.919,
+    "range_steps": 7,
+    "iter_best_us": 0.6938,
+    "rec_best_us": 1.065,
+    "iter_worst_us": 0.968,
+    "rec_worst_us": 1.1996,
+    "worst_steps": 4
+  },
+  {
+    "n": 20,
+    "iter_range_us": 1.7017,
+    "rec_range_us": 2.4353,
+    "range_steps": 9,
+    "iter_best_us": 0.8795,
+    "rec_best_us": 1.6064,
+    "iter_worst_us": 1.9173,
+    "rec_worst_us": 1.9394,
+    "worst_steps": 5
+  },
+  {
+    "n": 50,
+    "iter_range_us": 1.952,
+    "rec_range_us": 3.0693,
+    "range_steps": 12,
+    "iter_best_us": 1.067,
+    "rec_best_us": 1.8366,
+    "iter_worst_us": 1.4442,
+    "rec_worst_us": 1.7672,
+    "worst_steps": 6
+  },
+  {
+    "n": 100,
+    "iter_range_us": 2.352,
+    "rec_range_us": 3.5209,
+    "range_steps": 14,
+    "iter_best_us": 1.2204,
+    "rec_best_us": 1.7332,
+    "iter_worst_us": 1.5958,
+    "rec_worst_us": 1.8213,
+    "worst_steps": 7
+  },
+  {
+    "n": 500,
+    "iter_range_us": 3.0564,
+    "rec_range_us": 4.3208,
+    "range_steps": 18,
+    "iter_best_us": 0.3915,
+    "rec_best_us": 0.3893,
+    "iter_worst_us": 2.2873,
+    "rec_worst_us": 3.1525,
+    "worst_steps": 9
+  },
+  {
+    "n": 1000,
+    "iter_range_us": 4.1735,
+    "rec_range_us": 5.2461,
+    "range_steps": 20,
+    "iter_best_us": 0.3993,
+    "rec_best_us": 0.4035,
+    "iter_worst_us": 2.3589,
+    "rec_worst_us": 3.4001,
+    "worst_steps": 10
+  },
+  {
+    "n": 2000,
+    "iter_range_us": 4.2292,
+    "rec_range_us": 5.9169,
+    "range_steps": 22,
+    "iter_best_us": 0.4259,
+    "rec_best_us": 0.6636,
+    "iter_worst_us": 2.8265,
+    "rec_worst_us": 3.8224,
+    "worst_steps": 11
+  },
+  {
+    "n": 4543,
+    "iter_range_us": 4.9482,
+    "rec_range_us": 6.4902,
+    "range_steps": 24,
+    "iter_best_us": 0.4114,
+    "rec_best_us": 0.4099,
+    "iter_worst_us": 3.3087,
+    "rec_worst_us": 3.9931,
+    "worst_steps": 13
+  },
+  {
+    "n": 10000,
+    "iter_range_us": 5.1847,
+    "rec_range_us": 6.5098,
+    "range_steps": 27,
+    "iter_best_us": 0.4017,
+    "rec_best_us": 0.3962,
+    "iter_worst_us": 3.3825,
+    "rec_worst_us": 4.1474,
+    "worst_steps": 14
+  }
+]
