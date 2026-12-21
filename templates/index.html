@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pencarian Tenure Pelanggan Telco</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+</head>
+<body>
+<main>
+  <h1>Pencarian tenure pelanggan Telco</h1>
+  <p>Binary search iteratif vs rekursif pada {{ total }} data pelanggan.</p>
+  <section>
+    <label>Tenure minimum (bulan) <input id="min" type="number" value="12"></label>
+    <label>Tenure maksimum (bulan) <input id="max" type="number" value="24"></label>
+    <button id="cari">Cari pelanggan</button>
+    <p id="info"></p>
+    <div class="kartu"><div><h2>Iteratif</h2><p id="it">Belum dijalankan</p></div>
+    <div><h2>Rekursif</h2><p id="rek">Belum dijalankan</p></div></div>
+    <div class="tabel"><table id="hasil"></table></div>
+  </section>
+  <section>
+    <button id="uji">Uji running time</button>
+    <p id="status"></p>
+    <h2>Target ada di data</h2><canvas id="ada"></canvas>
+    <h2>Target tidak ada di data</h2><canvas id="tidak"></canvas>
+    <div class="tabel"><table id="waktu"></table></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const tabel = (el, rows) => {
+  el.replaceChildren();
+  rows.forEach(r => { const tr = el.insertRow(); r.forEach(v => tr.insertCell().textContent = v); });
+};
+const charts = {};
+
+$("cari").onclick = async () => {
+  const res = await fetch(`/api/search?min=${$("min").value}&max=${$("max").value}`);
+  const d = await res.json();
+  if (!res.ok) { $("info").textContent = d.error; return; }
+  $("info").textContent = `${d.count} pelanggan ditemukan, churn ${d.churn_rate}%.` +
+    (d.same ? "" : " Peringatan: hasil keduanya berbeda.");
+  $("it").textContent = `${d.iterative.us} µs, ${d.iterative.steps} langkah`;
+  $("rek").textContent = `${d.recursive.us} µs, ${d.recursive.steps} langkah`;
+  tabel($("hasil"), [["ID", "Tenure", "Kontrak", "Bulanan", "Churn"], ...d.rows]);
+};
+
+$("uji").onclick = async () => {
+  $("status").textContent = "Sedang menguji...";
+  const data = await (await fetch("/api/benchmark")).json();
+  for (const c of ["ada", "tidak"]) {
+    const d = data.filter(x => x.case === c);
+    charts[c]?.destroy();
+    charts[c] = new Chart($(c), { type: "line", data: {
+      labels: d.map(x => x.n),
+      datasets: [
+        { label: "Iteratif (µs)", data: d.map(x => x.it) },
+        { label: "Rekursif (µs)", data: d.map(x => x.rec) }] } });
+  }
+  tabel($("waktu"), [["n", "Target", "Iteratif (µs)", "Rekursif (µs)"],
+    ...data.map(x => [x.n, x.case, x.it, x.rec])]);
+  $("status").textContent = "Selesai.";
+};
+</script>
+</body>
+</html>
