@@ -1,68 +1,366 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pencarian Tenure Pelanggan Telco</title>
-<link rel="stylesheet" href="../static/style.css">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pencarian Tenure Pelanggan Telco | Binary Search</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" defer></script>
 </head>
 <body>
-<main>
-  <h1>Pencarian tenure pelanggan Telco</h1>
-  <p>Binary search iteratif vs rekursif pada {{ total }} data pelanggan.</p>
-  <section>
-    <label>Tenure minimum (bulan) <input id="min" type="number" value="12"></label>
-    <label>Tenure maksimum (bulan) <input id="max" type="number" value="24"></label>
-    <button id="cari">Cari pelanggan</button>
-    <p id="info"></p>
-    <div class="kartu"><div><h2>Iteratif</h2><p id="it">Belum dijalankan</p></div>
-    <div><h2>Rekursif</h2><p id="rek">Belum dijalankan</p></div></div>
-    <div class="tabel"><table id="hasil"></table></div>
-  </section>
-  <section>
-    <button id="uji">Uji running time</button>
-    <p id="status"></p>
-    <h2>Target ada di data</h2><canvas id="ada"></canvas>
-    <h2>Target tidak ada di data</h2><canvas id="tidak"></canvas>
-    <div class="tabel"><table id="waktu"></table></div>
-  </section>
-</main>
-<script>
-const $ = id => document.getElementById(id);
-const tabel = (el, rows) => {
-  el.replaceChildren();
-  rows.forEach(r => { const tr = el.insertRow(); r.forEach(v => tr.insertCell().textContent = v); });
-};
-const charts = {};
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-copy">
+        <h1>Pencarian Tenure Pelanggan Telco</h1>
+        <p class="header-sub">Perbandingan Binary Search Iteratif dan Rekursif menggunakan <code>lower_bound</code> dan <code>upper_bound</code>.</p>
+      </div>
+      <dl class="header-facts" aria-label="Ringkasan dataset">
+        <div class="fact-item">
+          <dt>Data Valid</dt>
+          <dd>{{ total }}</dd>
+        </div>
+        <div class="fact-item">
+          <dt>Rentang Tenure</dt>
+          <dd>0 - 72 bln</dd>
+        </div>
+        <div class="fact-item">
+          <dt>Kompleksitas</dt>
+          <dd>O(log n)</dd>
+        </div>
+      </dl>
+    </div>
+  </header>
 
-$("cari").onclick = async () => {
-  const res = await fetch(`/api/search?min=${$("min").value}&max=${$("max").value}`);
-  const d = await res.json();
-  if (!res.ok) { $("info").textContent = d.error; return; }
-  $("info").textContent = `${d.count} pelanggan ditemukan, churn ${d.churn_rate}%.` +
-    (d.same ? "" : " Peringatan: hasil keduanya berbeda.");
-  $("it").textContent = `${d.iterative.us} µs, ${d.iterative.steps} langkah`;
-  $("rek").textContent = `${d.recursive.us} µs, ${d.recursive.steps} langkah`;
-  tabel($("hasil"), [["ID", "Tenure", "Kontrak", "Bulanan", "Churn"], ...d.rows]);
-};
+  <main>
+    <section class="panel" aria-labelledby="search-heading">
+      <div class="panel-head">
+        <div>
+          <h2 id="search-heading">Cari Pelanggan Berdasarkan Tenure</h2>
+          <p class="panel-sub">Pilih pencarian rentang atau nilai tunggal, lalu bandingkan waktu eksekusi kedua pendekatan.</p>
+        </div>
+        <div class="mode-switch" role="group" aria-label="Mode pencarian tenure">
+          <button type="button" class="mode-btn active" data-mode="range" aria-pressed="true">Rentang Tenure</button>
+          <button type="button" class="mode-btn" data-mode="exact" aria-pressed="false">Tenure Tunggal</button>
+        </div>
+      </div>
 
-$("uji").onclick = async () => {
-  $("status").textContent = "Sedang menguji...";
-  const data = await (await fetch("/api/benchmark")).json();
-  for (const c of ["ada", "tidak"]) {
-    const d = data.filter(x => x.case === c);
-    charts[c]?.destroy();
-    charts[c] = new Chart($(c), { type: "line", data: {
-      labels: d.map(x => x.n),
-      datasets: [
-        { label: "Iteratif (µs)", data: d.map(x => x.it) },
-        { label: "Rekursif (µs)", data: d.map(x => x.rec) }] } });
-  }
-  tabel($("waktu"), [["n", "Target", "Iteratif (µs)", "Rekursif (µs)"],
-    ...data.map(x => [x.n, x.case, x.it, x.rec])]);
-  $("status").textContent = "Selesai.";
-};
-</script>
+      <form id="search-form" class="search-form" novalidate>
+        <div class="field-group">
+          <label for="min" id="min-label">Tenure minimum (bulan)</label>
+          <input id="min" name="min" type="number" min="0" max="72" value="12" required>
+        </div>
+        <div class="field-group" id="max-group">
+          <label for="max">Tenure maksimum (bulan)</label>
+          <input id="max" name="max" type="number" min="0" max="72" value="24" required>
+        </div>
+        <button id="cari" type="submit" class="btn-primary">Cari Pelanggan</button>
+      </form>
+
+      <div class="preset-bar" aria-label="Contoh rentang cepat">
+        <span class="preset-label">Contoh cepat:</span>
+        <button type="button" class="preset-btn" data-min="0" data-max="6">Pelanggan baru (0-6 bln)</button>
+        <button type="button" class="preset-btn" data-min="12" data-max="24">Menengah (12-24 bln)</button>
+        <button type="button" class="preset-btn" data-min="60" data-max="72">Loyal (60-72 bln)</button>
+      </div>
+
+      <p id="info" class="status-banner" role="status" aria-live="polite"></p>
+
+      <div class="results-summary" id="results-summary">
+        <div class="summary-stat">
+          <span class="summary-label">Pelanggan Cocok</span>
+          <strong id="summary-count" class="summary-value">-</strong>
+        </div>
+        <div class="summary-stat">
+          <span class="summary-label">Tingkat Churn</span>
+          <strong id="summary-churn" class="summary-value">-</strong>
+        </div>
+        <article class="algo-card algo-iter">
+          <div class="algo-head">
+            <span class="algo-swatch swatch-iter" aria-hidden="true"></span>
+            <h3>Binary Search Iteratif</h3>
+          </div>
+          <p id="it" class="algo-metric">Belum dijalankan</p>
+          <span class="algo-meta">O(log n) waktu, O(1) ruang</span>
+        </article>
+        <article class="algo-card algo-rec">
+          <div class="algo-head">
+            <span class="algo-swatch swatch-rec" aria-hidden="true"></span>
+            <h3>Binary Search Rekursif</h3>
+          </div>
+          <p id="rek" class="algo-metric">Belum dijalankan</p>
+          <span class="algo-meta">O(log n) waktu, O(log n) stack</span>
+        </article>
+      </div>
+
+      <div class="tabel-wrap">
+        <table id="hasil">
+          <thead>
+            <tr>
+              <th scope="col">ID Pelanggan</th>
+              <th scope="col">Tenure (bln)</th>
+              <th scope="col">Kontrak</th>
+              <th scope="col">Biaya Bulanan</th>
+              <th scope="col">Churn</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="5" class="empty-cell">Memuat hasil pencarian awal...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel panel-bench" aria-labelledby="bench-heading">
+      <div class="panel-head">
+        <div>
+          <h2 id="bench-heading">Uji Running Time (n = 1 s.d. 10.000)</h2>
+          <p class="panel-sub">Mengukur rata-rata waktu eksekusi pada berbagai ukuran masukan untuk kasus target ditemukan dan tidak ditemukan.</p>
+        </div>
+        <button id="uji" type="button" class="btn-primary">Jalankan Uji Running Time</button>
+      </div>
+
+      <p id="status" class="status-banner" role="status" aria-live="polite"></p>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Berapa waktu eksekusi saat target ada di data?</h3>
+          <div class="canvas-box">
+            <canvas id="ada"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3>Berapa waktu eksekusi saat target tidak ada di data?</h3>
+          <div class="canvas-box">
+            <canvas id="tidak"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabel-wrap tabel-bench">
+        <table id="waktu">
+          <thead>
+            <tr>
+              <th scope="col">Ukuran Input (n)</th>
+              <th scope="col">Skenario Target</th>
+              <th scope="col">Iteratif (µs)</th>
+              <th scope="col">Rekursif (µs)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="4" class="empty-cell">Tekan "Jalankan Uji Running Time" untuk melihat tabel pengukuran.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let currentMode = "range";
+    const charts = {};
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll(".mode-btn").forEach((b) => {
+        const active = b.dataset.mode === mode;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      const maxGroup = $("max-group");
+      if (currentMode === "exact") {
+        maxGroup.hidden = true;
+        $("min-label").textContent = "Target tenure (bulan)";
+      } else {
+        maxGroup.hidden = false;
+        $("min-label").textContent = "Tenure minimum (bulan)";
+      }
+    }
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setMode("range");
+        $("min").value = btn.dataset.min;
+        $("max").value = btn.dataset.max;
+        runSearch();
+      });
+    });
+
+    function renderRows(tbody, rows, emptyMessage, colCount) {
+      tbody.replaceChildren();
+      if (!rows.length) {
+        const tr = tbody.insertRow();
+        const td = tr.insertCell();
+        td.colSpan = colCount;
+        td.className = "empty-cell";
+        td.textContent = emptyMessage;
+        return;
+      }
+      rows.forEach((row) => {
+        const tr = tbody.insertRow();
+        row.forEach((val, idx) => {
+          const td = tr.insertCell();
+          if (colCount === 5 && idx === 0) {
+            const code = document.createElement("code");
+            code.textContent = val;
+            td.appendChild(code);
+          } else if (colCount === 5 && idx === 4) {
+            const badge = document.createElement("span");
+            badge.className = val === "Yes" ? "churn-badge churn-yes" : "churn-badge churn-no";
+            badge.textContent = val;
+            td.appendChild(badge);
+          } else {
+            td.textContent = colCount === 5 && idx === 3 ? `$${val}` : val;
+          }
+        });
+      });
+    }
+
+    async function runSearch(event) {
+      if (event) event.preventDefault();
+      const minVal = $("min").value.trim();
+      const maxVal = currentMode === "exact" ? minVal : $("max").value.trim();
+      const info = $("info");
+      const btn = $("cari");
+
+      if (minVal === "" || maxVal === "") {
+        info.className = "status-banner is-error";
+        info.textContent = "Masukkan nilai tenure yang valid (0 sampai 72 bulan).";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Mencari...";
+      info.className = "status-banner";
+      info.textContent = "Menjalankan Binary Search Iteratif dan Rekursif...";
+
+      try {
+        const res = await fetch(`/api/search?min=${encodeURIComponent(minVal)}&max=${encodeURIComponent(maxVal)}`);
+        const d = await res.json();
+        if (!res.ok) {
+          info.className = "status-banner is-error";
+          info.textContent = d.error || "Terjadi kesalahan saat mencari data.";
+          return;
+        }
+
+        info.className = "status-banner is-ok";
+        const rangeLabel = currentMode === "exact" ? `tenure ${minVal} bulan` : `tenure ${minVal} sampai ${maxVal} bulan`;
+        info.textContent = `Menampilkan ${d.rows.length} dari ${d.count.toLocaleString("id-ID")} pelanggan untuk ${rangeLabel}.` +
+          (d.same ? "" : " Peringatan: hasil iteratif dan rekursif berbeda.");
+
+        $("summary-count").textContent = `${d.count.toLocaleString("id-ID")} orang`;
+        $("summary-churn").textContent = `${d.churn_rate}%`;
+        $("it").textContent = `${d.iterative.us} µs (${d.iterative.steps} langkah)`;
+        $("rek").textContent = `${d.recursive.us} µs (${d.recursive.steps} langkah)`;
+
+        const tbody = $("hasil").querySelector("tbody");
+        renderRows(
+          tbody,
+          d.rows,
+          `Tidak ada pelanggan dengan ${rangeLabel}. Coba rentang antara 0 sampai 72 bulan.`,
+          5
+        );
+      } catch (err) {
+        info.className = "status-banner is-error";
+        info.textContent = "Gagal terhubung ke server Flask. Pastikan python app.py sedang berjalan.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Cari Pelanggan";
+      }
+    }
+
+    $("search-form").addEventListener("submit", runSearch);
+
+    $("uji").addEventListener("click", async () => {
+      const status = $("status");
+      const btn = $("uji");
+      btn.disabled = true;
+      btn.textContent = "Menguji...";
+      status.className = "status-banner";
+      status.textContent = "Sedang mengukur running time untuk n = 1 sampai 10.000...";
+
+      try {
+        const res = await fetch("/api/benchmark");
+        if (!res.ok) throw new Error("Benchmark gagal");
+        const data = await res.json();
+
+        for (const c of ["ada", "tidak"]) {
+          const subset = data.filter((x) => x.case === c);
+          charts[c]?.destroy();
+          if (typeof Chart === "undefined") {
+            status.className = "status-banner is-error";
+            status.textContent = "Chart.js gagal dimuat (butuh koneksi internet), namun tabel hasil tetap tersedia di bawah.";
+            continue;
+          }
+          charts[c] = new Chart($(c), {
+            type: "line",
+            data: {
+              labels: subset.map((x) => x.n),
+              datasets: [
+                {
+                  label: "Iteratif (µs)",
+                  data: subset.map((x) => x.it),
+                  borderColor: "#2f46b8",
+                  backgroundColor: "rgba(47, 70, 184, 0.12)",
+                  tension: 0.25,
+                  borderWidth: 2.5,
+                  pointRadius: 4
+                },
+                {
+                  label: "Rekursif (µs)",
+                  data: subset.map((x) => x.rec),
+                  borderColor: "#d97706",
+                  backgroundColor: "rgba(217, 119, 6, 0.12)",
+                  tension: 0.25,
+                  borderWidth: 2.5,
+                  pointRadius: 4
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: "bottom" }
+              },
+              scales: {
+                x: { title: { display: true, text: "Ukuran Input (n)" } },
+                y: { title: { display: true, text: "Waktu (µs)" }, beginAtZero: true }
+              }
+            }
+          });
+        }
+
+        const tbody = $("waktu").querySelector("tbody");
+        renderRows(
+          tbody,
+          data.map((x) => [x.n.toLocaleString("id-ID"), x.case === "ada" ? "Target ada" : "Target tidak ada", x.it, x.rec]),
+          "Belum ada data benchmark.",
+          4
+        );
+
+        if (typeof Chart !== "undefined") {
+          status.className = "status-banner is-ok";
+          status.textContent = "Pengujian selesai untuk 9 variasi ukuran input (n = 1 sampai 10.000).";
+        }
+      } catch (err) {
+        status.className = "status-banner is-error";
+        status.textContent = "Gagal menjalankan benchmark. Periksa server Flask di terminal.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Jalankan Uji Running Time";
+      }
+    });
+
+    // Jalankan pencarian awal saat halaman dibuka agar data langsung terlihat
+    window.addEventListener("DOMContentLoaded", () => runSearch());
+  </script>
 </body>
 </html>
