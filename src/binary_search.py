@@ -47,6 +47,7 @@ def lower_bound_iterative(tenures: Sequence[int], target: int) -> tuple[int, int
     high = len(tenures)
     steps = 0
 
+    # Persempit rentang [low, high) dengan perulangan while hingga bertemu di batas kiri
     while low < high:
         steps += 1
         mid = low + (high - low) // 2
@@ -64,6 +65,7 @@ def upper_bound_iterative(tenures: Sequence[int], target: int) -> tuple[int, int
     high = len(tenures)
     steps = 0
 
+    # Sama seperti lower_bound, tetapi memakai <= agar berhenti tepat setelah elemen target
     while low < high:
         steps += 1
         mid = low + (high - low) // 2
@@ -106,6 +108,7 @@ def search_tenure_range_iterative(
     if min_tenure > max_tenure:
         return SearchResult("iterative", 0, 0, 0, [])
 
+    # Irisan [lower_idx : upper_idx) mencakup seluruh pelanggan dalam rentang inklusif
     lower_idx, steps_low = lower_bound_iterative(tenures, min_tenure)
     upper_idx, steps_high = upper_bound_iterative(tenures, max_tenure)
     return SearchResult(
@@ -141,6 +144,7 @@ def lower_bound_recursive(
     if high is None:
         high = len(tenures)
 
+    # Base case rekursi: rentang sudah menyempit ke satu titik batas
     if low >= high:
         return low, steps
 
@@ -162,6 +166,7 @@ def upper_bound_recursive(
     if high is None:
         high = len(tenures)
 
+    # Base case rekursi: rentang habis, kembalikan indeks batas kanan
     if low >= high:
         return low, steps
 

@@ -23,6 +23,7 @@ from data_loader import DatasetStats, load_and_sort_telco_data  # noqa: E402
 def timed_call(fn, repeats: int = 500) -> tuple[SearchResult, float]:
     """Execute search function `repeats` times and return (result, avg_us)."""
     result = fn()
+    # Ukur total durasi dalam nanodetik lalu bagi jumlah pengulangan agar stabil
     start = time.perf_counter_ns()
     for _ in range(repeats):
         fn()
@@ -116,6 +117,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    # Muat, bersihkan, dan urutkan dataset sekali sebelum memproses perintah CLI
     records, tenures, stats = load_and_sort_telco_data(ROOT / "data" / "telco_data.csv")
     print_dataset_summary(stats)
 

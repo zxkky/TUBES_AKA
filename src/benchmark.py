@@ -49,10 +49,11 @@ def build_sorted_slice(base_tenures: list[int], n: int) -> list[int]:
 
 def measure_avg_us(fn, repeats: int = REPEATS) -> float:
     """Measure average execution time in microseconds over `repeats` runs."""
-    # Warm-up
+    # Pemanasan 50 kali agar cache CPU dan interpreter Python stabil
     for _ in range(50):
         fn()
 
+    # Hitung rata-rata waktu eksekusi dari `repeats` kali pemanggilan
     start = time.perf_counter_ns()
     for _ in range(repeats):
         fn()

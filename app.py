@@ -6,10 +6,12 @@ from main import (ROOT, load_and_sort_telco_data, timed_call,
                   search_tenure_range_recursive as recursive)
 
 app = Flask(__name__)
+# Muat dan urutkan dataset sekali saat server menyala agar request API cepat
 records, tenures, stats = load_and_sort_telco_data(ROOT / "data" / "telco_data.csv")
 
 
 def run(recs, tens, low, high, repeats):
+    # Jalankan kedua algoritma pada input yang sama untuk perbandingan adil
     a, a_us = timed_call(lambda: iterative(recs, tens, low, high), repeats)
     b, b_us = timed_call(lambda: recursive(recs, tens, low, high), repeats)
     return a, a_us, b, b_us
@@ -26,6 +28,7 @@ def search():
     high = request.args.get("max", type=int)
     if low is None or high is None or low > high:
         return jsonify(error="Isi tenure minimum dan maksimum dengan benar."), 400
+    # Ulangi 200 kali agar rata-rata waktu mikrodetik tidak terlalu fluktuatif
     a, a_us, b, b_us = run(records, tenures, low, high, 200)
     return jsonify(
         count=a.count, churn_rate=a.churn_rate, same=a.count == b.count,
@@ -43,6 +46,7 @@ def benchmark():
         idx = [i * len(records) // n for i in range(n)]
         recs = [records[i] for i in idx]
         tens = [tenures[i] for i in idx]
+        # Uji dua skenario: target ada di tengah array dan target di luar rentang data
         for case, target in (("ada", tens[n // 2]), ("tidak", tens[-1] + 1)):
             _, a_us, _, b_us = run(recs, tens, target, target, 50)
             out.append({"n": n, "case": case, "it": a_us, "rec": b_us})

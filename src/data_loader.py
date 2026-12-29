@@ -59,11 +59,13 @@ def load_and_sort_telco_data(
         reader = csv.DictReader(f)
         for row in reader:
             total_rows += 1
+            # Lewati baris dengan tenure kosong agar tidak gagal saat konversi angka
             raw_tenure = (row.get("tenure") or "").strip()
             if not raw_tenure:
                 dropped_rows += 1
                 continue
 
+            # Ubah format string (misal "1.0") ke integer agar perbandingan akurat
             tenure_val = int(float(raw_tenure))
             records.append(
                 CustomerRecord(
@@ -79,7 +81,9 @@ def load_and_sort_telco_data(
                 )
             )
 
+    # Urutkan data menaik berdasarkan tenure sebagai syarat wajib Binary Search
     records.sort(key=lambda r: r.tenure)
+    # Pisahkan daftar tenure ke list integer agar akses saat pencarian lebih cepat
     tenures = [r.tenure for r in records]
 
     stats = DatasetStats(
