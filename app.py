@@ -1,3 +1,5 @@
+"""Server web Flask yang menghubungkan frontend dengan logika Binary Search."""
+
 from flask import Flask, jsonify, render_template, request
 
 # Memakai fungsi yang sudah ada di main.py (main.py juga menambahkan src/ ke path)

@@ -1,7 +1,7 @@
-"""Benchmark Iterative vs Recursive Binary Search across input sizes.
+"""Skrip benchmark untuk membandingkan Binary Search Iteratif dan Rekursif.
 
-Measures Range Search (lower_bound + upper_bound) and Best/Worst Case
-scenarios, exporting CSV/JSON results and high-resolution PNG charts.
+Mengukur waktu pencarian rentang serta Best/Worst Case pada berbagai ukuran n,
+lalu menyimpan tabel CSV/JSON dan grafik PNG ke folder results/.
 """
 
 from __future__ import annotations
@@ -32,15 +32,15 @@ REPEATS = 3000
 
 
 def build_sorted_slice(base_tenures: list[int], n: int) -> list[int]:
-    """Return a sorted list of length n derived from real tenure values."""
+    """Buat daftar tenure terurut berukuran n dari data asli (ulang jika n > 4543)."""
     if n <= len(base_tenures):
-        # Uniformly sample or take prefix; sorting preserves real distribution
+        # Ambil sampel merata agar sebaran tenure tetap realistis
         step = len(base_tenures) / n
         sampled = [base_tenures[int(i * step)] for i in range(n)]
         sampled.sort()
         return sampled
 
-    # Extend beyond 4543 by repeating and sorting so tenure distribution stays realistic
+    # Gandakan dan urutkan ulang data asli untuk simulasi n hingga 10.000
     multiplier = (n // len(base_tenures)) + 1
     extended = (base_tenures * multiplier)[:n]
     extended.sort()
@@ -48,7 +48,7 @@ def build_sorted_slice(base_tenures: list[int], n: int) -> list[int]:
 
 
 def measure_avg_us(fn, repeats: int = REPEATS) -> float:
-    """Measure average execution time in microseconds over `repeats` runs."""
+    """Hitung rata-rata waktu eksekusi dalam mikrodetik dari `repeats` pengulangan."""
     # Pemanasan 50 kali agar cache CPU dan interpreter Python stabil
     for _ in range(50):
         fn()
@@ -72,7 +72,7 @@ def run_benchmarks() -> list[dict[str, float | int]]:
         mid_target = arr[len(arr) // 2]
         missing_target = 999
 
-        # Range search [12, 24] using lower_bound + upper_bound
+        # Uji pencarian rentang [12, 24] memakai lower_bound dan upper_bound
         def range_iter():
             lower_bound_iterative(arr, 12)
             upper_bound_iterative(arr, 24)
@@ -87,7 +87,7 @@ def run_benchmarks() -> list[dict[str, float | int]]:
         _, iter_steps_low = lower_bound_iterative(arr, 12)
         _, iter_steps_high = upper_bound_iterative(arr, 24)
 
-        # Best Case (middle element -> 1 comparison) & Worst Case (not found)
+        # Uji Best Case (target tepat di tengah -> 1 langkah) dan Worst Case (tidak ketemu)
         iter_best_us = measure_avg_us(
             lambda: binary_search_first_match_iterative(arr, mid_target)
         )
@@ -141,7 +141,7 @@ def generate_charts(results: list[dict[str, float | int]]) -> None:
     iter_range = [r["iter_range_us"] for r in results]
     rec_range = [r["rec_range_us"] for r in results]
 
-    # Chart 1: Iterative vs Recursive Range Search (lower_bound + upper_bound)
+    # Grafik 1: Perbandingan pencarian rentang Iteratif vs Rekursif
     plt.figure(figsize=(10, 5.5), dpi=150)
     plt.plot(ns, iter_range, marker="o", linewidth=2.2, label="Binary Search Iteratif (lower/upper bound)")
     plt.plot(ns, rec_range, marker="s", linewidth=2.2, label="Binary Search Rekursif (lower/upper bound)")
@@ -154,7 +154,7 @@ def generate_charts(results: list[dict[str, float | int]]) -> None:
     plt.savefig(out_dir / "running_time_comparison.png")
     plt.close()
 
-    # Chart 2: Best Case vs Worst Case
+    # Grafik 2: Perbandingan Best Case vs Worst Case
     plt.figure(figsize=(10, 5.5), dpi=150)
     plt.plot(ns, [r["iter_best_us"] for r in results], marker="o", linestyle="--", label="Iteratif - Best Case O(1)")
     plt.plot(ns, [r["rec_best_us"] for r in results], marker="s", linestyle="--", label="Rekursif - Best Case O(1)")

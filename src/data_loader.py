@@ -1,4 +1,4 @@
-"""Data loader, cleaner, and sorter for the Telco Customer Churn dataset."""
+"""Modul pembaca, pembersih, dan pengurut dataset Telco Customer Churn."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 @dataclass(frozen=True, slots=True)
 class CustomerRecord:
-    """Represents a single cleaned customer record."""
+    """Menyimpan satu baris data pelanggan yang sudah dibersihkan."""
 
     customer_id: str
     tenure: int
@@ -22,7 +22,7 @@ class CustomerRecord:
     churn: str
 
     def to_dict(self) -> dict[str, str | int]:
-        """Serialize record to a dictionary."""
+        """Ubah data pelanggan ke format dictionary."""
         return {
             "customerID": self.customer_id,
             "tenure": self.tenure,
@@ -38,7 +38,7 @@ class CustomerRecord:
 
 @dataclass(frozen=True, slots=True)
 class DatasetStats:
-    """Summary statistics from loading and cleaning the dataset."""
+    """Ringkasan statistik hasil pembacaan dan pembersihan dataset."""
 
     total_rows: int
     valid_rows: int
@@ -50,7 +50,7 @@ class DatasetStats:
 def load_and_sort_telco_data(
     csv_path: str | Path,
 ) -> tuple[list[CustomerRecord], list[int], DatasetStats]:
-    """Load CSV, drop rows with missing tenure, and sort ascending by tenure."""
+    """Baca CSV, buang baris tenure kosong, dan urutkan menaik berdasarkan tenure."""
     records: list[CustomerRecord] = []
     total_rows = 0
     dropped_rows = 0

@@ -1,7 +1,7 @@
-"""Iterative and Recursive Binary Search (lower_bound & upper_bound).
+"""Implementasi Binary Search Iteratif dan Rekursif (lower_bound & upper_bound).
 
-Provides exact-tenure and tenure-range queries over sorted customer records,
-plus standard first-match binary search for Best/Worst Case analysis.
+Mendukung pencarian tenure tunggal, rentang tenure, serta pencarian first-match
+untuk analisis Best Case dan Worst Case.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from data_loader import CustomerRecord
 
 @dataclass(frozen=True, slots=True)
 class SearchResult:
-    """Result returned by a tenure or tenure-range search."""
+    """Menyimpan hasil pencarian beserta indeks batas dan jumlah langkah."""
 
     method: str
     lower_index: int
@@ -38,11 +38,11 @@ class SearchResult:
 
 
 # ---------------------------------------------------------------------------
-# Iterative Binary Search
+# Binary Search Iteratif
 # ---------------------------------------------------------------------------
 
 def lower_bound_iterative(tenures: Sequence[int], target: int) -> tuple[int, int]:
-    """Return (first index where tenures[i] >= target, comparison steps)."""
+    """Kembalikan (indeks pertama dengan tenures[i] >= target, jumlah langkah)."""
     low = 0
     high = len(tenures)
     steps = 0
@@ -60,7 +60,7 @@ def lower_bound_iterative(tenures: Sequence[int], target: int) -> tuple[int, int
 
 
 def upper_bound_iterative(tenures: Sequence[int], target: int) -> tuple[int, int]:
-    """Return (first index where tenures[i] > target, comparison steps)."""
+    """Kembalikan (indeks pertama dengan tenures[i] > target, jumlah langkah)."""
     low = 0
     high = len(tenures)
     steps = 0
@@ -80,7 +80,7 @@ def upper_bound_iterative(tenures: Sequence[int], target: int) -> tuple[int, int
 def binary_search_first_match_iterative(
     tenures: Sequence[int], target: int
 ) -> tuple[int, int]:
-    """Standard iterative binary search returning early on exact match."""
+    """Binary search iteratif standar yang langsung berhenti jika target ketemu."""
     low = 0
     high = len(tenures) - 1
     steps = 0
@@ -104,7 +104,7 @@ def search_tenure_range_iterative(
     min_tenure: int,
     max_tenure: int,
 ) -> SearchResult:
-    """Find all customers with min_tenure <= tenure <= max_tenure iteratively."""
+    """Cari semua pelanggan pada rentang min_tenure <= tenure <= max_tenure secara iteratif."""
     if min_tenure > max_tenure:
         return SearchResult("iterative", 0, 0, 0, [])
 
@@ -125,12 +125,12 @@ def search_tenure_exact_iterative(
     tenures: Sequence[int],
     target_tenure: int,
 ) -> SearchResult:
-    """Find all customers with tenure == target_tenure iteratively."""
+    """Cari semua pelanggan dengan tenure tepat sama dengan target secara iteratif."""
     return search_tenure_range_iterative(records, tenures, target_tenure, target_tenure)
 
 
 # ---------------------------------------------------------------------------
-# Recursive Binary Search
+# Binary Search Rekursif
 # ---------------------------------------------------------------------------
 
 def lower_bound_recursive(
@@ -140,7 +140,7 @@ def lower_bound_recursive(
     high: int | None = None,
     steps: int = 0,
 ) -> tuple[int, int]:
-    """Recursively return (first index where tenures[i] >= target, steps)."""
+    """Cari indeks pertama dengan tenures[i] >= target secara rekursif."""
     if high is None:
         high = len(tenures)
 
@@ -162,7 +162,7 @@ def upper_bound_recursive(
     high: int | None = None,
     steps: int = 0,
 ) -> tuple[int, int]:
-    """Recursively return (first index where tenures[i] > target, steps)."""
+    """Cari indeks pertama dengan tenures[i] > target secara rekursif."""
     if high is None:
         high = len(tenures)
 
@@ -184,7 +184,7 @@ def binary_search_first_match_recursive(
     high: int | None = None,
     steps: int = 0,
 ) -> tuple[int, int]:
-    """Standard recursive binary search returning early on exact match."""
+    """Binary search rekursif standar yang langsung berhenti jika target ketemu."""
     if high is None:
         high = len(tenures) - 1
 
@@ -206,7 +206,7 @@ def search_tenure_range_recursive(
     min_tenure: int,
     max_tenure: int,
 ) -> SearchResult:
-    """Find all customers with min_tenure <= tenure <= max_tenure recursively."""
+    """Cari semua pelanggan pada rentang min_tenure <= tenure <= max_tenure secara rekursif."""
     if min_tenure > max_tenure:
         return SearchResult("recursive", 0, 0, 0, [])
 
@@ -226,5 +226,5 @@ def search_tenure_exact_recursive(
     tenures: Sequence[int],
     target_tenure: int,
 ) -> SearchResult:
-    """Find all customers with tenure == target_tenure recursively."""
+    """Cari semua pelanggan dengan tenure tepat sama dengan target secara rekursif."""
     return search_tenure_range_recursive(records, tenures, target_tenure, target_tenure)

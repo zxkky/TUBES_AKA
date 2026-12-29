@@ -1,4 +1,4 @@
-"""CLI entry point for Telco Customer Tenure Binary Search (Backend)."""
+"""Program CLI untuk menjalankan dan membandingkan Binary Search di terminal."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from data_loader import DatasetStats, load_and_sort_telco_data  # noqa: E402
 
 
 def timed_call(fn, repeats: int = 500) -> tuple[SearchResult, float]:
-    """Execute search function `repeats` times and return (result, avg_us)."""
+    """Jalankan fungsi sebanyak `repeats` kali dan kembalikan (hasil, rata2_mikrodetik)."""
     result = fn()
     # Ukur total durasi dalam nanodetik lalu bagi jumlah pengulangan agar stabil
     start = time.perf_counter_ns()
